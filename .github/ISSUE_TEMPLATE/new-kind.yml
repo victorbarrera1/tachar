@@ -1,0 +1,19 @@
+name: New country or kind of data
+description: Ask for an identifier tachar doesn't recognize yet.
+labels: [enhancement]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Identifier and country
+      placeholder: "Ecuador cédula"
+    validations:
+      required: true
+  - type: input
+    id: spec
+    attributes:
+      label: Link to the official format or check-digit specification
+  - type: textarea
+    id: examples
+    attributes:
+      label: How it is usually written (with fake values)
