@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tachar"
+version = "0.1.0"
+description = "Redact Latin American personal data (RUT, CPF, CURP, CUIT, RUC...) before it reaches an LLM, and put it back in the answer."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Víctor Barrera" }]
+keywords = ["pii", "redaction", "llm", "privacy", "latam", "rut", "cpf", "curp", "anonymization", "lgpd"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Natural Language :: Spanish",
+  "Natural Language :: Portuguese (Brazilian)",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+  "Topic :: Text Processing :: Filters",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/victorbarrera1/tachar"
+Issues = "https://github.com/victorbarrera1/tachar/issues"
+Changelog = "https://github.com/victorbarrera1/tachar/blob/main/CHANGELOG.md"
+
+[project.scripts]
+tachar = "tachar.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "python-stdnum>=2.2", "ruff>=0.8"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tachar"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
