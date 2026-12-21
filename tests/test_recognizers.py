@@ -104,3 +104,21 @@ def test_random_generated_values_are_found_with_keyword():
             value = c.GENERATORS[kind](rng)
             got = kinds(f"Mi {label} es {value}, gracias")
             assert got == [(kind, value)], (kind, value, got)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "fecha +1980-02-29 01:00",  # date after a plus sign
+        "valor +1.12345679",  # float
+        "IMSI 460001234567890",  # Luhn-valid but no card issuer uses 15 digits after a 4
+        "timestamp 946706400000000000",  # 18 digits, no Mexican bank code
+        "Y-tunnus 2077474-0",  # Finnish business ID, not a Uruguayan cédula without a keyword
+    ],
+)
+def test_real_world_false_positives_stay_out(text):
+    assert kinds(text) == []
+
+
+def test_uruguay_ci_without_dots_needs_keyword():
+    assert kinds("CI 1234567-2") == [("UY_CI", "1234567-2")]
