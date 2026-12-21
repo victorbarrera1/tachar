@@ -1,0 +1,6 @@
+- id: tachar
+  name: tachar (Latin American personal data)
+  description: Block commits that contain RUTs, CPFs, CURPs, CUITs and similar IDs.
+  entry: tachar scan
+  language: python
+  types: [text]
