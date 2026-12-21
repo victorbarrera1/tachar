@@ -1,0 +1,25 @@
+name: Bug report
+description: Something was missed, wrongly flagged, or broke.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "Please use **fake values only**. Generate them with `tachar redact --mode fake`."
+  - type: textarea
+    id: sample
+    attributes:
+      label: Smallest text that shows the problem
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what happened
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: tachar version and Python version
+      placeholder: "tachar 0.1.0, Python 3.12, Windows 11"
