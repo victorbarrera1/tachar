@@ -101,6 +101,13 @@ _CTX = {
 }
 
 
+def _phone_ok(digits: str) -> bool:
+    """Plausible length for the country code it starts with."""
+    if digits.startswith("1"):
+        return len(digits) == 11 and digits[1] not in "01"
+    return 10 <= len(digits) <= 13
+
+
 def _ok_rut_any(v: str) -> bool:
     return c.cl_rut_ok(v)
 
@@ -271,17 +278,26 @@ RECOGNIZERS: tuple[Recognizer, ...] = (
     # ---------------------------------------------------------- Uruguay
     Recognizer(
         "UY_CI",
-        _rx(r"\d\.\d{3}\.\d{3}-\d|\d{7}-\d"),
+        _rx(r"\d\.\d{3}\.\d{3}-\d"),
         c.uy_ci_ok,
         0.7,
         _CTX["UY_CI"],
         description="Uruguayan cédula (formatted)",
     ),
+    Recognizer(
+        "UY_CI",
+        _rx(r"\d{7}-\d|\d{8}"),
+        c.uy_ci_ok,
+        0.8,
+        _CTX["UY_CI"],
+        needs_context=True,
+        description="Uruguayan cédula without dots (needs a keyword nearby)",
+    ),
     # ---------------------------------------------------------- generic
     Recognizer(
         "CARD",
         _rx(r"\d{4}(?:[ -]?\d{4}){2}[ -]?\d{1,7}"),
-        lambda v: c.luhn_ok(v) and 13 <= len(v) <= 19,
+        c.card_ok,
         0.9,
         ("tarjeta", "cartão", "cartao", "card", "visa", "mastercard"),
         description="Payment card number (Luhn)",
@@ -290,9 +306,9 @@ RECOGNIZERS: tuple[Recognizer, ...] = (
         "PHONE",
         re.compile(
             r"(?<![\w+])\+(?:1|5[1-8]|59[1-8]|50[2-7])"
-            r"[ .-]?\(?\d{1,3}\)?(?:[ .-]?\d{2,5}){2,4}(?![\w])"
+            r"[ -]?\(?\d{1,3}\)?(?:[ .-]?\d{2,5}){2,4}(?![\w]|[.,]\d|-\d)"
         ),
-        lambda v: 9 <= len(v) <= 15,
+        _phone_ok,
         0.85,
         _CTX["PHONE"],
         description="Phone number in international format (+56, +55, +52...)",

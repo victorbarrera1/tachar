@@ -65,6 +65,48 @@ def luhn_ok(number: str) -> bool:
     return total % 10 == 0
 
 
+_CARD_RULES = (
+    # (prefixes, allowed lengths)
+    (("34", "37"), (15,)),  # American Express
+    (("36", "38", "300", "301", "302", "303", "304", "305"), (14, 16, 17, 18, 19)),  # Diners
+    (("35",), (16, 17, 18, 19)),  # JCB
+    (("4",), (13, 16, 19)),  # Visa
+    (tuple(str(n) for n in range(51, 56)), (16,)),  # Mastercard
+    (tuple(str(n) for n in range(2221, 2721)), (16,)),  # Mastercard 2-series
+    (("6011", "65", "644", "645", "646", "647", "648", "649"), (16, 17, 18, 19)),  # Discover
+    (("62",), (16, 17, 18, 19)),  # UnionPay
+    (
+        (
+            "5067",
+            "509",
+            "6362",
+            "6363",
+            "4011",
+            "4312",
+            "4389",
+            "4514",
+            "4576",
+            "6504",
+            "6505",
+            "6516",
+            "6550",
+        ),
+        (16,),
+    ),  # Elo
+    (("606282", "3841"), (13, 16, 19)),  # Hipercard
+)
+
+
+def card_ok(number: str) -> bool:
+    """Luhn plus a known issuer prefix and a length that issuer uses."""
+    if not luhn_ok(number):
+        return False
+    for prefixes, lengths in _CARD_RULES:
+        if len(number) in lengths and number.startswith(prefixes):
+            return True
+    return False
+
+
 def _luhn_digit(partial: str) -> str:
     for d in "0123456789":
         if luhn_ok(partial + d):
@@ -188,9 +230,137 @@ def mx_rfc_ok(value: str, *, strict: bool = False) -> bool:
     return True
 
 
+# Institution codes published by Banxico (first three digits of a CLABE).
+MX_BANK_CODES = frozenset(
+    [
+        "002",
+        "006",
+        "009",
+        "012",
+        "014",
+        "019",
+        "021",
+        "030",
+        "032",
+        "036",
+        "037",
+        "042",
+        "044",
+        "058",
+        "059",
+        "060",
+        "062",
+        "072",
+        "102",
+        "103",
+        "106",
+        "108",
+        "110",
+        "112",
+        "113",
+        "116",
+        "124",
+        "126",
+        "127",
+        "128",
+        "129",
+        "130",
+        "131",
+        "132",
+        "133",
+        "134",
+        "135",
+        "136",
+        "137",
+        "138",
+        "139",
+        "140",
+        "141",
+        "143",
+        "145",
+        "147",
+        "148",
+        "149",
+        "150",
+        "151",
+        "152",
+        "153",
+        "154",
+        "155",
+        "156",
+        "157",
+        "158",
+        "159",
+        "160",
+        "166",
+        "168",
+        "600",
+        "601",
+        "602",
+        "605",
+        "606",
+        "607",
+        "608",
+        "610",
+        "613",
+        "614",
+        "615",
+        "616",
+        "617",
+        "618",
+        "619",
+        "620",
+        "621",
+        "622",
+        "623",
+        "626",
+        "627",
+        "628",
+        "629",
+        "630",
+        "631",
+        "632",
+        "633",
+        "634",
+        "636",
+        "637",
+        "638",
+        "640",
+        "642",
+        "646",
+        "647",
+        "648",
+        "649",
+        "651",
+        "652",
+        "653",
+        "655",
+        "656",
+        "659",
+        "670",
+        "677",
+        "680",
+        "683",
+        "684",
+        "685",
+        "686",
+        "689",
+        "699",
+        "703",
+        "706",
+        "710",
+        "722",
+        "723",
+        "728",
+        "901",
+        "902",
+    ]
+)
+
+
 def mx_clabe_ok(value: str) -> bool:
-    """Mexican CLABE interbank account number (18 digits)."""
-    if len(value) != 18 or not value.isdigit():
+    """Mexican CLABE interbank account number (18 digits, known bank code)."""
+    if len(value) != 18 or not value.isdigit() or value[:3] not in MX_BANK_CODES:
         return False
     w = (3, 7, 1)
     s = sum(int(d) * w[i % 3] % 10 for i, d in enumerate(value[:17]))
